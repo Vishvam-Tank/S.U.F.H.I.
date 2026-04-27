@@ -11,3 +11,25 @@
   - `app/src/main/java/com/sufhi/shield/MainActivity.kt` (Created)
 - **Roadblocks/Android 11+ Issues:** None yet. Base setup completed.
 - **Next Immediate Step:** Phase 1.3: Permission Manager (Utility to request and check all dangerous permissions, Foreground/Background location, Accessibility & Battery Optimization bypass).
+
+- **Timestamp/Step Number:** Phase 1.2 & 1.3 (2026-04-27T19:05)
+- **Task Executed:** Committed Phase 1.1 to git. Implemented `PermissionManager.kt` to handle Android 11+ location trap (requesting Foreground Location prior to Background Location) and intents for Accessibility and Battery Optimization. Implemented `SafetyForegroundService.kt` to establish the Immortal Core with a persistent notification. Updated `MainActivity.kt` to enforce the permission flow before launching the Immortal Core.
+- **Files Altered:**
+  - `app/src/main/java/com/sufhi/shield/PermissionManager.kt` (Created)
+  - `app/src/main/java/com/sufhi/shield/SafetyForegroundService.kt` (Created)
+  - `app/src/main/java/com/sufhi/shield/MainActivity.kt` (Modified)
+  - `working.md` (Modified)
+- **Roadblocks/Android 11+ Issues:** Properly sequenced the Background Location request after Foreground Location grant to comply with API 30+ restrictions. Directed users to manual settings for Accessibility and Ignore Battery Optimizations.
+- **Next Immediate Step:** Phase 2: Physical & Sensor Triggers (Shake Detection, Altitude Drop, and Hardware Sequence via AccessibilityService).
+
+- **Timestamp/Step Number:** Phase 2.1 - 2.4 (2026-04-27T19:12)
+- **Task Executed:** Connected to remote repository. Modified `SafetyForegroundService.kt` to implement `SensorEventListener` for Shake Detection (high-pass filter) and Altitude Drop (Barometer + Zero-G check). Dynamically registered `ScreenStateReceiver` for Power Button 4x detection. Created `HardwareTriggerService.kt` as an `AccessibilityService` to intercept volume keys (UP-DOWN-UP sequence). Created `accessibility_service_config.xml` and registered all components in `AndroidManifest.xml`. Added extensive USB debugging logs using `Log.d("SUFHI_CORE", ...)`.
+- **Files Altered:**
+  - `app/src/main/java/com/sufhi/shield/SafetyForegroundService.kt` (Modified)
+  - `app/src/main/java/com/sufhi/shield/HardwareTriggerService.kt` (Created)
+  - `app/src/main/res/values/strings.xml` (Created)
+  - `app/src/main/res/xml/accessibility_service_config.xml` (Created)
+  - `app/src/main/AndroidManifest.xml` (Modified)
+  - `working.md` (Modified)
+- **Roadblocks/Android 11+ Issues:** Accessibility Services require explicit user opt-in via deep system settings which was prepared in Phase 1. Sensor logic depends heavily on hardware presence (Barometer isn't universal), handled via null checks.
+- **Next Immediate Step:** Phase 3: Screen & UI Triggers (Black Screen "SOS", Hold-to-Stay-Safe, Duress PIN).
