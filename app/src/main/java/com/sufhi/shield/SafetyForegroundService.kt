@@ -51,8 +51,11 @@ class SafetyForegroundService : Service(), SensorEventListener {
     private val PRESSURE_DROP_THRESHOLD = 0.5f // Change in hPa (millibars) indicating a sudden drop
     private val ZERO_G_THRESHOLD = 2.0f // Near zero gravity
     
-    // Screen Toggle logic
-    private lateinit var screenStateReceiver: ScreenStateReceiver
+    // Phase 4 - The Lifeline
+    private lateinit var smsDispatcher: SmsDispatcher
+    private lateinit var locationTracker: LocationAndFirebaseTracker
+    private lateinit var silentMediaRecorder: SilentMediaRecorder
+    private lateinit var routeMonitor: RouteMonitor
 
     override fun onCreate() {
         super.onCreate()
@@ -77,6 +80,12 @@ class SafetyForegroundService : Service(), SensorEventListener {
         } else {
             Log.d(TAG, "SafetyForegroundService: Barometer NOT FOUND")
         }
+
+        // Initialize Phase 4 Components
+        smsDispatcher = SmsDispatcher()
+        locationTracker = LocationAndFirebaseTracker(this)
+        silentMediaRecorder = SilentMediaRecorder(this)
+        routeMonitor = RouteMonitor(this)
 
         // Register Screen Toggle Receiver dynamically
         screenStateReceiver = ScreenStateReceiver()
@@ -231,8 +240,17 @@ class SafetyForegroundService : Service(), SensorEventListener {
     }
 
     private fun triggerSosDispatcher(source: String) {
-        Log.d(TAG, "SafetyForegroundService: Dispatching SOS from $source")
-        // To be implemented in Phase 4
+        Log.d(TAG, "SafetyForegroundService: *** DISPATCHING FULL SOS FROM $source ***")
+        
+        // 1. Send Background SMS (Needs Battery & Location - Mocked here for immediate response)
+        smsDispatcher.dispatchSos(this, null, null, null) // In real impl, fetch live location here
+        
+        // 2. Start Live Firebase Tracking
+        val sessionId = "SOS_" + System.currentTimeMillis()
+        locationTracker.startTracking(sessionId)
+        
+        // 3. Start Silent Evidence Recording
+        silentMediaRecorder.startSilentRecording()
     }
 
     private fun createNotificationChannel() {

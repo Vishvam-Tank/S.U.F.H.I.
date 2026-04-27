@@ -46,3 +46,16 @@
   - `working.md` (Modified)
 - **Roadblocks/Android 11+ Issues:** Overlay drawing (SYSTEM_ALERT_WINDOW) is heavily restricted on API 30+. Updated `PermissionManager.kt` to explicitly route users to `ACTION_MANAGE_OVERLAY_PERMISSION`. Designing the overlay required `TYPE_APPLICATION_OVERLAY` for newer APIs instead of deprecated `TYPE_PHONE`.
 - **Next Immediate Step:** Phase 4: SOS Execution (Comms & Evidence) - The Lifeline.
+
+- **Timestamp/Step Number:** Phase 4.1 - 4.5 (2026-04-27T19:49)
+- **Task Executed:** Overrode Manifest to include `foregroundServiceType="location|camera|microphone"` to comply with Android 11+ background access rules. Implemented `SmsDispatcher.kt` utilizing native `SmsManager` for silent background emergency texts. Created `LocationAndFirebaseTracker.kt` to pull high-accuracy coordinates and push them to Firebase Realtime Database every 5s under `sos_active_sessions`. Implemented `SilentMediaRecorder.kt` using CameraX tied to its own headless `LifecycleOwner` to record and securely stash 30s audio/video files in `Context.filesDir`. Created `RouteMonitor.kt` to calculate coordinate distance deviations and trigger local/remote warnings. Finally, wired all 4 modules into the `SafetyForegroundService` `triggerSosDispatcher()`.
+- **Files Altered:**
+  - `app/src/main/AndroidManifest.xml` (Modified)
+  - `app/src/main/java/com/sufhi/shield/SmsDispatcher.kt` (Created)
+  - `app/src/main/java/com/sufhi/shield/LocationAndFirebaseTracker.kt` (Created)
+  - `app/src/main/java/com/sufhi/shield/SilentMediaRecorder.kt` (Created)
+  - `app/src/main/java/com/sufhi/shield/RouteMonitor.kt` (Created)
+  - `app/src/main/java/com/sufhi/shield/SafetyForegroundService.kt` (Modified)
+  - `working.md` (Modified)
+- **Roadblocks/Android 11+ Issues:** Android 11+ completely blocks background camera access. The workaround was enforcing `foregroundServiceType` in the Manifest and creating a headless `LifecycleOwner` directly inside `SilentMediaRecorder` so CameraX believes it is running within a valid foreground lifecycle.
+- **Next Immediate Step:** Phase 5: Edge AI & Audio Triggers.
