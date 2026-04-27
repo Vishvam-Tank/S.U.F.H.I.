@@ -62,8 +62,9 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:32.7.1"))
     implementation("com.google.firebase:firebase-database-ktx")
     
-    // ML Kit
+    // ML Kit & TFLite
     implementation("com.google.mlkit:audio-classification:16.0.0-beta1")
+    implementation("org.tensorflow:tensorflow-lite-task-audio:0.4.4")
     
     // Location Services
     implementation("com.google.android.gms:play-services-location:21.1.0")

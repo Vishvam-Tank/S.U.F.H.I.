@@ -57,6 +57,10 @@ class SafetyForegroundService : Service(), SensorEventListener {
     private lateinit var silentMediaRecorder: SilentMediaRecorder
     private lateinit var routeMonitor: RouteMonitor
 
+    // Phase 5 - Edge AI & Audio
+    private lateinit var dangerAudioClassifier: DangerAudioClassifier
+    private lateinit var voiceTriggerManager: VoiceTriggerManager
+
     override fun onCreate() {
         super.onCreate()
         Log.d(TAG, "SafetyForegroundService: onCreate() called")
@@ -86,6 +90,10 @@ class SafetyForegroundService : Service(), SensorEventListener {
         locationTracker = LocationAndFirebaseTracker(this)
         silentMediaRecorder = SilentMediaRecorder(this)
         routeMonitor = RouteMonitor(this)
+
+        // Initialize Phase 5 Components
+        dangerAudioClassifier = DangerAudioClassifier(this)
+        voiceTriggerManager = VoiceTriggerManager(this)
 
         // Register Screen Toggle Receiver dynamically
         screenStateReceiver = ScreenStateReceiver()
@@ -124,6 +132,10 @@ class SafetyForegroundService : Service(), SensorEventListener {
 
         startForeground(NOTIFICATION_ID, notification)
 
+        // Start Phase 5 Audio Listeners
+        dangerAudioClassifier.startListening()
+        voiceTriggerManager.startListening()
+
         return START_STICKY
     }
 
@@ -132,6 +144,10 @@ class SafetyForegroundService : Service(), SensorEventListener {
         Log.d(TAG, "SafetyForegroundService: onDestroy() called")
         sensorManager.unregisterListener(this)
         unregisterReceiver(screenStateReceiver)
+        
+        // Stop Audio Listeners
+        dangerAudioClassifier.stopListening()
+        voiceTriggerManager.stopListening()
     }
 
     override fun onBind(intent: Intent?): IBinder? {
