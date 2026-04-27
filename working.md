@@ -33,3 +33,16 @@
   - `working.md` (Modified)
 - **Roadblocks/Android 11+ Issues:** Accessibility Services require explicit user opt-in via deep system settings which was prepared in Phase 1. Sensor logic depends heavily on hardware presence (Barometer isn't universal), handled via null checks.
 - **Next Immediate Step:** Phase 3: Screen & UI Triggers (Black Screen "SOS", Hold-to-Stay-Safe, Duress PIN).
+
+- **Timestamp/Step Number:** Phase 3.1 - 3.3 (2026-04-27T19:38)
+- **Task Executed:** Implemented SYSTEM_ALERT_WINDOW stealth layer by creating `StealthOverlayManager.kt` (managed by Immortal Core) to draw a black screen overlay and listen for a multi-stroke S-O-S trace. Created `HoldSafeActivity.kt` utilizing `MotionEvent.ACTION_DOWN/UP` coupled with a `CountDownTimer` for anticipatory defense. Overhauled app entry via `LockScreenActivity.kt` implementing the psychological decoy, allowing a Master PIN for real access and a Duress PIN to launch `DecoyActivity.kt` while silently triggering SOS. Repointed the `AndroidManifest.xml` launcher to the LockScreen.
+- **Files Altered:**
+  - `app/src/main/java/com/sufhi/shield/PermissionManager.kt` (Modified)
+  - `app/src/main/java/com/sufhi/shield/StealthOverlayManager.kt` (Created)
+  - `app/src/main/java/com/sufhi/shield/HoldSafeActivity.kt` (Created)
+  - `app/src/main/java/com/sufhi/shield/LockScreenActivity.kt` (Created)
+  - `app/src/main/java/com/sufhi/shield/DecoyActivity.kt` (Created)
+  - `app/src/main/AndroidManifest.xml` (Modified)
+  - `working.md` (Modified)
+- **Roadblocks/Android 11+ Issues:** Overlay drawing (SYSTEM_ALERT_WINDOW) is heavily restricted on API 30+. Updated `PermissionManager.kt` to explicitly route users to `ACTION_MANAGE_OVERLAY_PERMISSION`. Designing the overlay required `TYPE_APPLICATION_OVERLAY` for newer APIs instead of deprecated `TYPE_PHONE`.
+- **Next Immediate Step:** Phase 4: SOS Execution (Comms & Evidence) - The Lifeline.
