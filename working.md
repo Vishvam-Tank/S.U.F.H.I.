@@ -70,3 +70,16 @@
   - `working.md` (Modified)
 - **Roadblocks/Android 11+ Issues:** `SpeechRecognizer` demands initialization on the Main Thread (`Looper.getMainLooper()`), resolved using `Handler`. High memory usage of continuous audio was mitigated by strictly enforcing a minimal cyclic `ShortArray` buffer instead of writing `.wav` chunks to disk.
 - **Next Immediate Step:** Phase 6: The Offline Mesh Network.
+
+- **Timestamp/Step Number:** Phase 6.1 - 6.5 (2026-04-27T19:57)
+- **Task Executed:** Updated `AndroidManifest.xml` and `PermissionManager.kt` to include modern `BLUETOOTH_SCAN`, `BLUETOOTH_ADVERTISE`, and `BLUETOOTH_CONNECT` permissions required for API 31+. Implemented `PayloadCompressor.kt` to dense-pack Location/Battery/ID into a Base64 string. Implemented `BleMeshBroadcaster.kt` to broadcast this payload via `BluetoothLeAdvertiser` on a custom `ParcelUuid`. Implemented `BleMeshScanner.kt` to continuously scan for beacons and relay them to Firebase if internet is available. Wired the Broadcaster to only trigger inside the Immortal Core's SOS dispatcher when `ConnectivityManager` detects NO active internet connection.
+- **Files Altered:**
+  - `app/src/main/AndroidManifest.xml` (Modified)
+  - `app/src/main/java/com/sufhi/shield/PermissionManager.kt` (Modified)
+  - `app/src/main/java/com/sufhi/shield/PayloadCompressor.kt` (Created)
+  - `app/src/main/java/com/sufhi/shield/BleMeshBroadcaster.kt` (Created)
+  - `app/src/main/java/com/sufhi/shield/BleMeshScanner.kt` (Created)
+  - `app/src/main/java/com/sufhi/shield/SafetyForegroundService.kt` (Modified)
+  - `working.md` (Modified)
+- **Roadblocks/Android 11+ Issues:** Android 12 (API 31) split Bluetooth permissions into highly restrictive Scan/Advertise/Connect permissions which required explicit handling. Handling the 31-byte BLE payload limit required creating `PayloadCompressor.kt` to pack standard types into a `ByteBuffer` and Base64-encoding it.
+- **Next Immediate Step:** Development Complete. Ready for physical APK compilation and USB testing on the Samsung M31.

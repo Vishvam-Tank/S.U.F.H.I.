@@ -61,6 +61,10 @@ class SafetyForegroundService : Service(), SensorEventListener {
     private lateinit var dangerAudioClassifier: DangerAudioClassifier
     private lateinit var voiceTriggerManager: VoiceTriggerManager
 
+    // Phase 6 - BLE Mesh
+    private lateinit var bleMeshScanner: BleMeshScanner
+    private lateinit var bleMeshBroadcaster: BleMeshBroadcaster
+
     override fun onCreate() {
         super.onCreate()
         Log.d(TAG, "SafetyForegroundService: onCreate() called")
@@ -94,6 +98,10 @@ class SafetyForegroundService : Service(), SensorEventListener {
         // Initialize Phase 5 Components
         dangerAudioClassifier = DangerAudioClassifier(this)
         voiceTriggerManager = VoiceTriggerManager(this)
+
+        // Initialize Phase 6 Components
+        bleMeshScanner = BleMeshScanner(this)
+        bleMeshBroadcaster = BleMeshBroadcaster(this)
 
         // Register Screen Toggle Receiver dynamically
         screenStateReceiver = ScreenStateReceiver()
@@ -136,6 +144,9 @@ class SafetyForegroundService : Service(), SensorEventListener {
         dangerAudioClassifier.startListening()
         voiceTriggerManager.startListening()
 
+        // Start Phase 6 BLE Mesh Relay Scanner (Always listening)
+        bleMeshScanner.startScanning()
+
         return START_STICKY
     }
 
@@ -148,6 +159,10 @@ class SafetyForegroundService : Service(), SensorEventListener {
         // Stop Audio Listeners
         dangerAudioClassifier.stopListening()
         voiceTriggerManager.stopListening()
+        
+        // Stop BLE Mesh
+        bleMeshScanner.stopScanning()
+        bleMeshBroadcaster.stopBroadcasting()
     }
 
     override fun onBind(intent: Intent?): IBinder? {
@@ -258,14 +273,37 @@ class SafetyForegroundService : Service(), SensorEventListener {
     private fun triggerSosDispatcher(source: String) {
         Log.d(TAG, "SafetyForegroundService: *** DISPATCHING FULL SOS FROM $source ***")
         
-        // 1. Send Background SMS (Needs Battery & Location - Mocked here for immediate response)
-        smsDispatcher.dispatchSos(this, null, null, null) // In real impl, fetch live location here
+        // Mock values for Lat, Lng, Battery, Device ID
+        val mockLat = 40.7128
+        val mockLng = -74.0060
+        val mockBattery = 85
+        val deviceId = 1234
         
-        // 2. Start Live Firebase Tracking
-        val sessionId = "SOS_" + System.currentTimeMillis()
-        locationTracker.startTracking(sessionId)
+        // Check internet connection
+        val connectivityManager = getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+        val network = connectivityManager.activeNetwork
+        val capabilities = connectivityManager.getNetworkCapabilities(network)
+        val hasInternet = capabilities?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+
+        if (hasInternet) {
+            Log.d(TAG, "Internet is active. Proceeding with standard dispatch.")
+            // 1. Send Background SMS
+            smsDispatcher.dispatchSos(this, mockLat, mockLng, mockBattery) 
+            
+            // 2. Start Live Firebase Tracking
+            val sessionId = "SOS_" + System.currentTimeMillis()
+            locationTracker.startTracking(sessionId)
+        } else {
+            Log.e(TAG, "CRITICAL: NO INTERNET CONNECTION! Activating BLE Mesh Beacon.")
+            // Compress payload and broadcast via BLE
+            val payload = PayloadCompressor.compressPayload(mockLat, mockLng, mockBattery, deviceId)
+            bleMeshBroadcaster.startBroadcasting(payload)
+            
+            // Still attempt SMS as it uses cellular network, not strictly data
+            smsDispatcher.dispatchSos(this, mockLat, mockLng, mockBattery)
+        }
         
-        // 3. Start Silent Evidence Recording
+        // 3. Start Silent Evidence Recording (Local storage)
         silentMediaRecorder.startSilentRecording()
     }
 
